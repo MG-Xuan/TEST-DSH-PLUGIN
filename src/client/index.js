@@ -156,7 +156,7 @@ function OfficialPointerRow(props) {
     ),
     React.createElement('div', { className: 'dsh-harness-official-copy' },
       React.createElement('strong', null, '小鱼游动'),
-      React.createElement('span', null, '小鱼群会结伴游动、抢食小虾并躲避大鱼；鼠标靠近鱼群会惊散它们。大鱼会冲刺捕食并长大，饿久了会死亡，尸体由小鱼分食。')
+      React.createElement('span', null, '鱼按体型分等级：高等级可捕食任意低等级鱼，同级不互吃；最低等级只吃小虾，高等级吃低级鱼与尸体。进食可无上限进化，60 秒未进食会饿死；小虾与最低等级鱼数量自动维持，可同时存在多条同等级大鱼；鼠标靠近鱼群会惊散它们。')
     ),
     React.createElement('label', { className: 'dsh-harness-official-switch' },
       React.createElement('input', {

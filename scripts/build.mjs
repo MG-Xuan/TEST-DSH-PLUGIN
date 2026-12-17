@@ -11,6 +11,7 @@ const fluidShaders = await readFile(resolve(root, 'src/client/fluid-shaders.js')
 const pointerField = await readFile(resolve(root, 'src/client/pointer-field.js'), 'utf8')
 const interactionSources = await readFile(resolve(root, 'src/client/interaction-sources.js'), 'utf8')
 const fishProfile = await readFile(resolve(root, 'src/client/fish-profile.js'), 'utf8')
+const fishSkins = await readFile(resolve(root, 'src/client/fish-skins.js'), 'utf8')
 const fishDrawing = await readFile(resolve(root, 'src/client/fish-drawing.js'), 'utf8')
 const fishSchool = await readFile(resolve(root, 'src/client/fish-school.js'), 'utf8')
 const elasticGridProfile = await readFile(resolve(root, 'src/client/elastic-grid-profile.js'), 'utf8')
@@ -28,6 +29,7 @@ const transformedFluidShaders = transformModule(fluidShaders)
 const transformedPointerField = transformModule(pointerField)
 const transformedInteractionSources = transformModule(interactionSources)
 const transformedFishProfile = transformModule(fishProfile)
+const transformedFishSkins = transformModule(fishSkins)
 const transformedFishDrawing = transformModule(fishDrawing)
 const transformedFishSchool = transformModule(fishSchool)
 const transformedElasticGridProfile = transformModule(elasticGridProfile)
@@ -41,6 +43,7 @@ const output = [
   transformedFluidProfile,
   transformedFluidShaders,
   transformedFishProfile,
+  transformedFishSkins,
   transformedElasticGridProfile,
   transformedInteractionSources,
   transformedPointerField,

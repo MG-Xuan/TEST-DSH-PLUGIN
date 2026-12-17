@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>鱼群等级外观设计 · 深海流光</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 22px 34px;
+    background:
+      radial-gradient(900px 420px at 78% -6%, rgba(84,128,196,.30), transparent 62%),
+      radial-gradient(720px 480px at 10% 108%, rgba(40,92,140,.28), transparent 65%),
+      linear-gradient(180deg, #0a1c33 0%, #071323 55%, #050d19 100%);
+    color: #eaf4ff;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    min-height: 100vh;
+  }
+  header { max-width: 1180px; margin: 0 auto 20px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: .02em; }
+  header p { margin: 6px 0 0; font-size: 12.5px; color: #95b0cf; }
+  .tag { font-size: 11.5px; color: #9cc8ef; border: 1px solid rgba(140,190,240,.28); border-radius: 999px; padding: 4px 11px; background: rgba(30,64,104,.32); }
+  .grid { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 920px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    border-radius: 18px; overflow: hidden; position: relative;
+    background: linear-gradient(180deg, rgba(16,42,72,.62), rgba(6,20,38,.78));
+    border: 1px solid rgba(137,186,235,.17);
+    box-shadow: 0 18px 50px rgba(0,6,18,.44), inset 0 1px rgba(255,255,255,.05);
+  }
+  .card canvas { display: block; width: 100%; height: auto; }
+  .meta { padding: 4px 16px 14px; }
+  .meta .row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .meta .lv { font-size: 12px; font-weight: 600; letter-spacing: .08em; color: #8fe3ff; white-space: nowrap; }
+  .meta .name { font-size: 15px; font-weight: 600; margin: 0; }
+  .meta .desc { font-size: 11.5px; color: #93aecb; line-height: 1.6; margin-top: 5px; min-height: 36px; }
+  .meta .sub { font-size: 10.5px; color: #6f8cab; margin-top: 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .meta .swatches { display: inline-flex; gap: 5px; }
+  .swatches { display: inline-flex; gap: 5px; }
+  .sw { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); display: inline-block; }
+  footer { max-width: 1180px; margin: 18px auto 0; font-size: 11.5px; color: #7f9ab8; line-height: 1.7; }
+  .swatches { display: inline-flex; gap: 5px; vertical-align: middle; margin-left: 6px; }
+  .sw { width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); display: inline-block; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>深海流光 · 灵鱼谱</h1>
+    <p>按等级重塑外观：体型轮廓、鳍形、纹样、光效逐级递进，脱离统一模板；L6+ 在 L5 基础上继续“神化”。</p>
+  </div>
+  <span class="tag">外观设计稿 v1 · Canvas2D 动态脊柱预览</span>
+</header>
+<div class="grid" id="grid"></div>
+<footer>
+  说明：本页为外观设计示意（非接入后游戏实机）。配色原则：低等级通透灵动，高等级厚重华贵；深海蓝底上以青、银紫、铜金、翡翠、星紫建立等级色序，并保持鱼体本色的可辨识度。
+</footer>
+<script>
+const hexToRgba = (hex, a) => {
+  const v = parseInt(hex.slice(1), 16);
+  return `rgba(${(v >> 16) & 255}, ${(v >> 8) & 255}, ${v & 255}, ${a})`;
+};
+
+const SKINS = [
+  {
+    level: 'L1', name: '星点灯鱼', sub: '幼鱼 · 26–35px', size: 150,
+    desc: '圆润短身、大眼、半透明扇形尾，荧光青侧线像一条会呼吸的灯带。',
+    back: '#082238', upper: '#0f4a72', flank: '#248fbc', sheen: '#8fe8ff', belly: '#e9fbff',
+    fin: '#4fc7ea', finEdge: '#b9f5ff', rim: '#e2fbff', detail: '#04131f', iris: '#8ff3ff',
+    accent: '#9bf7ff', glow: '#6fe6ff', bar: null,
+    top: 0.158, bot: 0.168, ped: 0.040, eyeR: 0.060, eyeY: 0.30,
+    tail: 'fan', dorsal: 'tiny', anal: 'tiny', pect: 'leaf', pelvic: 'tiny',
+    pattern: 'neon', whiskers: 0, crest: false, aura: 0.18
+  },
+  {
+    level: 'L2', name: '流线银梭', sub: '中型鱼 · 36–55px', size: 172,
+    desc: '修长流线身形、深叉新月尾与后掠背鳍，银蓝底色上带粉紫虹彩侧带。',
+    back: '#142a55', upper: '#33528f', flank: '#8aa8dd', sheen: '#eef4ff', belly: '#ffffff',
+    fin: '#8ea8e2', finEdge: '#e3edff', rim: '#f8fbff', detail: '#0c1830', iris: '#d8e3ff',
+    accent: '#ff9ed8', glow: '#b9cfff', bar: null,
+    top: 0.118, bot: 0.108, ped: 0.030, eyeR: 0.048, eyeY: 0.26,
+    tail: 'crescent', dorsal: 'swept', anal: 'swept', pect: 'slim', pelvic: 'slim',
+    pattern: 'iridescent', whiskers: 0, crest: false, aura: 0.16
+  },
+  {
+    level: 'L3', name: '赤金鲈', sub: '大鱼 · 56–75px', size: 192,
+    desc: '厚实高背、宽阔肩部与棘状背鳍；铜金鳞光配六道酒红竖纹，眼神锐利。',
+    back: '#40190e', upper: '#92451d', flank: '#e08a45', sheen: '#ffd291', belly: '#fff1d8',
+    fin: '#bf5c29', finEdge: '#ffd58f', rim: '#ffe9c4', detail: '#240c05', iris: '#ffd479',
+    accent: '#ffbe58', glow: '#ffb46b', bar: '#591a0c',
+    top: 0.166, bot: 0.176, ped: 0.038, eyeR: 0.048, eyeY: 0.28,
+    tail: 'broad', dorsal: 'spiny', anal: 'spinySmall', pect: 'leaf', pelvic: 'leaf',
+    pattern: 'bars', whiskers: 0, crest: false, aura: 0.14
+  },
+  {
+    level: 'L4', name: '翡翠龙鱼', sub: '巨型鱼 · 76–95px', size: 212,
+    desc: '修长如带的身形，飘带式背鳍、臀鳍与长尾纱，颌下双须，翡翠色底泛熔金鳞光。',
+    back: '#052c27', upper: '#0e5c50', flank: '#2aa889', sheen: '#c9fff1', belly: '#f2fffb',
+    fin: '#2a9c86', finEdge: '#a4ffe4', rim: '#ecfff9', detail: '#031b18', iris: '#ffd77a',
+    accent: '#ffd166', glow: '#8affdf', bar: null,
+    top: 0.100, bot: 0.104, ped: 0.028, eyeR: 0.045, eyeY: 0.24,
+    tail: 'veil', dorsal: 'ribbon', anal: 'ribbon', pect: 'wing', pelvic: 'filament',
+    pattern: 'scales', whiskers: 2, crest: false, aura: 0.30
+  },
+  {
+    level: 'L5', name: '紫渊鲲', sub: '鱼王 · 96–115px', size: 234,
+    desc: '星空般的深紫身躯、鎏金锦纹与额冠；双幅长尾纱如极光垂落，星点沿侧线明灭。',
+    back: '#100b32', upper: '#2f2377', flank: '#6a50cf', sheen: '#e6d8ff', belly: '#f7f0ff',
+    fin: '#8163ea', finEdge: '#ffd9f2', rim: '#f8eeff', detail: '#07041a', iris: '#ffd56a',
+    accent: '#ffd56a', glow: '#b38cff', bar: null,
+    top: 0.132, bot: 0.128, ped: 0.030, eyeR: 0.047, eyeY: 0.25,
+    tail: 'doubleVeil', dorsal: 'sail', anal: 'sail', pect: 'wing', pelvic: 'filament',
+    pattern: 'stars', whiskers: 2, crest: true, aura: 0.46
+  },
+  {
+    level: 'L6+', name: '神化 · 太虚鲲', sub: 'Lv.6 起 · 116px+', size: 252,
+    desc: 'L5 外观的进阶形态：金色神环与星轨加身，鳍缘转为鎏金虹彩；每升 1 级星点与光晕 +15%。',
+    back: '#130a34', upper: '#3b2488', flank: '#8a63e6', sheen: '#f6e9ff', belly: '#fff8ff',
+    fin: '#b183ff', finEdge: '#ffe1a6', rim: '#fff3d6', detail: '#080316', iris: '#ffe08a',
+    accent: '#ffd98a', glow: '#e3b8ff', bar: null,
+    top: 0.136, bot: 0.132, ped: 0.030, eyeR: 0.049, eyeY: 0.25,
+    tail: 'doubleVeil', dorsal: 'sail', anal: 'sail', pect: 'wing', pelvic: 'filament',
+    pattern: 'stars', whiskers: 2, crest: true, aura: 0.62, halo: true
+  }
+];
+
+function bodyShape(ctx, L, c) {
+  const top = c.top * L, bot = c.bot * L, ped = c.ped * L;
+  const nx = L * 0.5, tx = -L * 0.40;
+  ctx.beginPath();
+  ctx.moveTo(nx, -L * 0.004);
+  ctx.bezierCurveTo(L * 0.43, -top * 0.62, L * 0.25, -top, L * 0.04, -top * 0.98);
+  ctx.bezierCurveTo(-L * 0.14, -top * 0.98, -L * 0.30, -top * 0.44, tx, -ped);
+  ctx.quadraticCurveTo(tx - L * 0.024, 0, tx, ped);
+  ctx.bezierCurveTo(-L * 0.30, bot * 0.46, -L * 0.14, bot * 0.96, L * 0.04, bot * 0.98);
+  ctx.bezierCurveTo(L * 0.25, bot * 1.02, L * 0.43, bot * 0.66, nx, L * 0.004);
+  ctx.closePath();
+}
+function topEdge(ctx, L, c) {
+  const top = c.top * L;
+  ctx.beginPath();
+  ctx.moveTo(L * 0.49, -L * 0.004);
+  ctx.bezierCurveTo(L * 0.43, -top * 0.62, L * 0.25, -top, L * 0.04, -top * 0.98);
+  ctx.bezierCurveTo(-L * 0.14, -top * 0.98, -L * 0.30, -top * 0.44, -L * 0.40, -c.ped * L);
+}
+
+function finFill(ctx, L, c, alpha = 0.9) {
+  const g = ctx.createLinearGradient(L * 0.1, 0, -L * 0.45, 0);
+  g.addColorStop(0, hexToRgba(c.fin, alpha));
+  g.addColorStop(0.55, hexToRgba(c.fin, alpha * 0.72));
+  g.addColorStop(1, hexToRgba(c.finEdge, 0.5));
+  return g;
+}
+
+function drawTail(ctx, L, c) {
+  const tx = -L * 0.39, ped = c.ped * L;
+  ctx.save();
+  ctx.fillStyle = finFill(ctx, L, c);
+  ctx.strokeStyle = hexToRgba(c.finEdge, 0.35);
+  ctx.lineWidth = Math.max(0.7, L * 0.006);
+  if (c.tail === 'fan') {
+    ctx.beginPath();
+    ctx.moveTo(tx, -ped);
+    ctx.bezierCurveTo(tx - L * 0.10, -L * 0.13, tx - L * 0.21, -L * 0.20, tx - L * 0.29, -L * 0.165);
+    ctx.quadraticCurveTo(tx - L * 0.20, -L * 0.055, tx - L * 0.17, 0);
+    ctx.quadraticCurveTo(tx - L * 0.20, L * 0.055, tx - L * 0.29, L * 0.165);
+    ctx.bezierCurveTo(tx - L * 0.21, L * 0.20, tx - L * 0.10, L * 0.13, tx, ped);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = hexToRgba(c.finEdge, 0.9); ctx.lineWidth = Math.max(0.5, L * 0.005);
+    for (const k of [-0.5, -0.17, 0.17, 0.5]) {
+      ctx.beginPath(); ctx.moveTo(tx + L * 0.005, k * ped);
+      ctx.quadraticCurveTo(tx - L * 0.10, k * L * 0.10, tx - L * 0.22, k * L * 0.17);
+      ctx.stroke();
+    }
+  } else if (c.tail === 'crescent') {
+    ctx.beginPath();
+    ctx.moveTo(tx, -ped);
+    ctx.bezierCurveTo(tx - L * 0.09, -L * 0.07, tx - L * 0.19, -L * 0.19, tx - L * 0.33, -L * 0.235);
+    ctx.bezierCurveTo(tx - L * 0.24, -L * 0.12, tx - L * 0.15, -L * 0.035, tx - L * 0.185, 0);
+    ctx.bezierCurveTo(tx - L * 0.15, L * 0.035, tx - L * 0.24, L * 0.13, tx - L * 0.33, L * 0.225);
+    ctx.bezierCurveTo(tx - L * 0.19, L * 0.18, tx - L * 0.09, L * 0.07, tx, ped);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.4; ctx.strokeStyle = hexToRgba(c.finEdge, 0.9); ctx.lineWidth = Math.max(0.5, L * 0.005);
+    for (const k of [-0.55, -0.2, 0.2, 0.55]) {
+      ctx.beginPath(); ctx.moveTo(tx, k * ped);
+      ctx.quadraticCurveTo(tx - L * 0.12, k * L * 0.10, tx - L * 0.28, k * L * 0.19);
+      ctx.stroke();
+    }
+  } else if (c.tail === 'broad') {
+    ctx.beginPath();
+    ctx.moveTo(tx, -ped);
+    ctx.bezierCurveTo(tx - L * 0.10, -L * 0.09, tx - L * 0.20, -L * 0.19, tx - L * 0.27, -L * 0.20);
+    ctx.quadraticCurveTo(tx - L * 0.23, -L * 0.09, tx - L * 0.20, -L * 0.02);
+    ctx.lineTo(tx - L * 0.195, L * 0.02);
+    ctx.quadraticCurveTo(tx - L * 0.23, L * 0.09, tx - L * 0.27, L * 0.20);
+    ctx.bezierCurveTo(tx - L * 0.20, L * 0.19, tx - L * 0.10, L * 0.09, tx, ped);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.45; ctx.strokeStyle = hexToRgba(c.finEdge, 0.95); ctx.lineWidth = Math.max(0.6, L * 0.006);
+    for (const k of [-0.62, -0.3, 0, 0.3, 0.62]) {
+      ctx.beginPath(); ctx.moveTo(tx, k * ped);
+      ctx.quadraticCurveTo(tx - L * 0.12, k * L * 0.11, tx - L * 0.25, k * L * 0.20);
+      ctx.stroke();
+    }
+  } else if (c.tail === 'veil' || c.tail === 'doubleVeil') {
+    const ribbons = c.tail === 'veil' ? [[-0.10, -0.28, 0.30], [0.10, 0.26, -0.28]] : [[-0.12, -0.30, 0.42], [0.12, 0.28, -0.40], [0, 0.02, 0.22]];
+    for (const [sy, amp, reach] of ribbons) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(tx, sy * ped);
+      ctx.bezierCurveTo(tx - L * 0.10, sy * L * 0.06, tx - L * 0.19 + reach * L * 0.35, (sy * 0.55 + amp) * L * 0.55, tx - L * 0.40, (sy * 0.5 + amp) * L * 0.74);
+      ctx.quadraticCurveTo(tx - L * 0.33, (sy * 0.6 + amp * 0.45) * L * 0.55, tx - L * 0.23, sy * L * 0.075);
+      ctx.quadraticCurveTo(tx - L * 0.21, sy * L * 0.03, tx, sy * ped);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(tx, 0, tx - L * 0.42, 0);
+      g.addColorStop(0, hexToRgba(c.fin, 0.82));
+      g.addColorStop(0.6, hexToRgba(c.fin, 0.5));
+      g.addColorStop(1, hexToRgba(c.finEdge, 0.22));
+      ctx.fillStyle = g;
+      ctx.fill(); ctx.stroke();
+      ctx.globalAlpha = 0.35; ctx.strokeStyle = hexToRgba(c.finEdge, 0.85); ctx.lineWidth = Math.max(0.5, L * 0.004);
+      ctx.beginPath();
+      ctx.moveTo(tx - L * 0.02, sy * L * 0.02);
+      ctx.quadraticCurveTo(tx - L * 0.17, (sy * 0.8 + amp * 0.5) * L * 0.4, tx - L * 0.35, (sy * 0.55 + amp) * L * 0.6);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+function drawDorsal(ctx, L, c) {
+  const top = c.top * L;
+  ctx.save();
+  ctx.fillStyle = finFill(ctx, L, c);
+  ctx.strokeStyle = hexToRgba(c.finEdge, 0.38);
+  ctx.lineWidth = Math.max(0.6, L * 0.006);
+  if (c.dorsal === 'tiny') {
+    ctx.beginPath();
+    ctx.moveTo(L * 0.02, -top * 0.96);
+    ctx.bezierCurveTo(-L * 0.01, -top * 1.55, -L * 0.07, -top * 1.42, -L * 0.095, -top * 0.9);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (c.dorsal === 'swept') {
+    ctx.beginPath();
+    ctx.moveTo(L * 0.10, -top * 0.84);
+    ctx.bezierCurveTo(L * 0.06, -top * 1.9, -L * 0.02, -top * 2.05, -L * 0.11, -top * 1.9);
+    ctx.quadraticCurveTo(-L * 0.075, -top * 1.18, -L * 0.12, -top * 0.86);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.4; ctx.strokeStyle = hexToRgba(c.finEdge, 0.9); ctx.lineWidth = Math.max(0.5, L * 0.004);
+    for (const k of [0.02, -0.04, -0.095]) {
+      ctx.beginPath(); ctx.moveTo(k * L + L * 0.015, -top * 0.86);
+      ctx.quadraticCurveTo(k * L - L * 0.005, -top * 1.35, k * L - L * 0.03, -top * 1.85);
+      ctx.stroke();
+    }
+  } else if (c.dorsal === 'spiny') {
+    /* spiny perch dorsal: sail-like membrane + 6 sharp spines */
+    ctx.beginPath();
+    ctx.moveTo(L * 0.14, -top * 0.82);
+    ctx.bezierCurveTo(L * 0.08, -top * 1.55, L * 0.0, -top * 1.95, -L * 0.09, -top * 2.02);
+    ctx.quadraticCurveTo(-L * 0.09, -top * 1.55, -L * 0.14, -top * 1.45);
+    ctx.quadraticCurveTo(-L * 0.135, -top * 1.12, -L * 0.19, -top * 1.02);
+    ctx.lineTo(-L * 0.185, -top * 0.86);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    const spikes = [[0.115, 0.84, 0.072, 1.62], [0.045, 0.86, 0.012, 1.78], [-0.025, 0.88, -0.052, 1.8], [-0.09, 0.86, -0.118, 1.68], [-0.15, 0.85, -0.188, 1.36], [-0.19, 0.84, -0.238, 1.08]];
+    ctx.strokeStyle = hexToRgba(c.finEdge, 0.92); ctx.lineWidth = Math.max(1, L * 0.012); ctx.lineCap = 'round';
+    for (const [x0, y0, x1, y1] of spikes) {
+      ctx.beginPath(); ctx.moveTo(x0 * L, -top * y0); ctx.lineTo(x1 * L, -top * y1); ctx.stroke();
+    }
+  } else if (c.dorsal === 'ribbon' || c.dorsal === 'sail') {
+    const h = c.dorsal === 'sail' ? 2.5 : 1.75;
+    const end = c.dorsal === 'sail' ? -L * 0.30 : -L * 0.34;
+    ctx.beginPath();
+    ctx.moveTo(L * 0.09, -top * 0.86);
+    ctx.bezierCurveTo(L * 0.03, -top * h * 0.72, -L * 0.04, -top * h, -L * 0.12, -top * h * 0.92);
+    ctx.bezierCurveTo(-L * 0.18, -top * h * 0.72, end + L * 0.05, -top * 1.6, end, -top * 0.95);
+    ctx.quadraticCurveTo(-L * 0.25, -top * 1.12, -L * 0.19, -top * 0.9);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.36; ctx.strokeStyle = hexToRgba(c.finEdge, 0.9); ctx.lineWidth = Math.max(0.5, L * 0.004);
+    for (let i = 1; i <= 4; i += 1) {
+      const t = i / 5;
+      ctx.beginPath();
+      ctx.moveTo(L * (0.07 - 0.16 * t), -top * 0.9);
+      ctx.quadraticCurveTo(L * (-0.06 - 0.10 * t), -top * (1.5 + 0.5 * (1 - t)), end * (0.55 + 0.45 * t), -top * (1.3 + 0.5 * (1 - t)));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawAnal(ctx, L, c) {
+  const bot = c.bot * L;
+  ctx.save();
+  ctx.fillStyle = finFill(ctx, L, c);
+  ctx.strokeStyle = hexToRgba(c.finEdge, 0.32);
+  ctx.lineWidth = Math.max(0.6, L * 0.006);
+  if (c.anal === 'tiny') {
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.06, bot * 0.9);
+    ctx.bezierCurveTo(-L * 0.11, bot * 1.5, -L * 0.17, bot * 1.38, -L * 0.19, bot * 0.62);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else if (c.anal === 'swept' || c.anal === 'spinySmall') {
+    const h = c.anal === 'spinySmall' ? 1.4 : 1.55;
+    ctx.beginPath();
+    ctx.moveTo(L * 0.005, bot * 0.88);
+    ctx.bezierCurveTo(-L * 0.02, bot * h, -L * 0.09, bot * h, -L * 0.13, bot * 0.9);
+    ctx.lineTo(-L * 0.13, bot * 0.86);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (c.anal === 'spinySmall') {
+      ctx.strokeStyle = hexToRgba(c.finEdge, 0.8); ctx.lineWidth = Math.max(0.8, L * 0.009); ctx.lineCap = 'round';
+      for (const [x0, x1] of [[-0.015, -0.045], [-0.06, -0.095]]) {
+        ctx.beginPath(); ctx.moveTo(x0 * L, bot * 0.88); ctx.lineTo(x1 * L, bot * h * 0.98); ctx.stroke();
+      }
+    }
+  } else {
+    /* ribbon / sail */
+    ctx.beginPath();
+    ctx.moveTo(-L * 0.02, bot * 0.9);
+    ctx.bezierCurveTo(-L * 0.07, bot * 1.85, -L * 0.22, bot * 2.35, -L * 0.35, bot * 2.05);
+    ctx.quadraticCurveTo(-L * 0.25, bot * 1.35, -L * 0.24, bot * 0.72);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.globalAlpha = 0.34; ctx.strokeStyle = hexToRgba(c.finEdge, 0.9); ctx.lineWidth = Math.max(0.5, L * 0.004);
+    for (let i = 0; i < 4; i += 1) {
+      const t = i / 3;
+      ctx.beginPath();
+      ctx.moveTo((-0.035 - 0.05 * t) * L, bot * 0.9);
+      ctx.quadraticCurveTo((-0.12 - 0.06 * t) * L, bot * 1.5, (-0.22 - 0.10 * t) * L, bot * (1.5 + 0.45 * t));
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+function drawPelvic(ctx, L, c) {
+  const bot = c.bot * L;
+  ctx.save();
+  ctx.fillStyle = finFill(ctx, L, c, 0.8);
+  ctx.strokeStyle = hexToRgba(c.finEdge, 0.3);
+  ctx.lineWidth = Math.max(0.5, L * 0.005);
+  if (c.pelvic === 'filament') {
+    ctx.globalAlpha = 0.85;
+    ctx.beginPath();
+    ctx.moveTo(L * 0.06, bot * 0.92);
+    ctx.bezierCurveTo(L * 0.0, bot * 1.9, -L * 0.12, bot * 2.45, -L * 0.27, bot * 2.25);
+    ctx.bezierCurveTo(-L * 0.14, bot * 1.75, -L * 0.03, bot * 1.28, L * 0.03, bot * 0.94);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.moveTo(L * 0.07, bot * 0.9);
+    ctx.quadraticCurveTo(L * 0.0, bot * 1.55, -L * 0.09, bot * 1.42);
+    ctx.quadraticCurveTo(-L * 0.04, bot * 1.1, L * 0.02, bot * 0.9);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawPattern(ctx, L, c) {
+  const top = c.top * L, bot = c.bot * L;
+  ctx.save();
+  bodyShape(ctx, L, c);
+  ctx.clip();
+  if (c.pattern === 'neon') {
+    const g = ctx.createLinearGradient(L * 0.42, 0, -L * 0.4, 0);
+    g.addColorStop(0, hexToRgba(c.accent, 0.12));
+    g.addColorStop(0.2, hexToRgba(c.accent, 0.95));
+    g.addColorStop(0.8, hexToRgba(c.accent, 0.9));
+    g.addColorStop(1, hexToRgba(c.accent, 0.2));
+    ctx.shadowColor = hexToRgba(c.glow, 0.9); ctx.shadowBlur = L * 0.09;
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(L * 0.42, -L * 0.012);
+    ctx.bezierCurveTo(L * 0.2, -L * 0.055, -L * 0.1, -L * 0.045, -L * 0.37, -L * 0.01);
+    ctx.lineTo(-L * 0.37, L * 0.022);
+    ctx.bezierCurveTo(-L * 0.1, L * 0.03, L * 0.2, L * 0.03, L * 0.42, L * 0.02);
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = L * 0.05;
+    for (const [x, y, r] of [[0.26, -0.175, 0.012], [0.12, 0.13, 0.010], [-0.04, -0.19, 0.013], [-0.19, 0.10, 0.011], [-0.29, -0.12, 0.009]]) {
+      ctx.fillStyle = hexToRgba('#ffffff', 0.85);
+      ctx.beginPath(); ctx.arc(x * L, y * L, Math.max(1, r * L), 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (c.pattern === 'iridescent') {
+    const g = ctx.createLinearGradient(L * 0.38, 0, -L * 0.36, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.22, hexToRgba('#ff9ed8', 0.78));
+    g.addColorStop(0.5, hexToRgba('#b8f2ff', 0.75));
+    g.addColorStop(0.78, hexToRgba('#ffd98a', 0.68));
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(L * 0.4, L * 0.01);
+    ctx.bezierCurveTo(L * 0.15, -L * 0.06, -L * 0.12, -L * 0.05, -L * 0.38, -L * 0.005);
+    ctx.lineTo(-L * 0.38, L * 0.035);
+    ctx.bezierCurveTo(-L * 0.12, L * 0.045, L * 0.15, L * 0.04, L * 0.4, L * 0.03);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.65;
+    for (const [x, y, r] of [[0.2, -0.13, 0.008], [0.03, 0.11, 0.007], [-0.13, -0.13, 0.008], [-0.26, 0.07, 0.006]]) {
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath(); ctx.arc(x * L, y * L, Math.max(0.8, r * L), 0, Math.PI * 2); ctx.fill();
+    }
+  } else if (c.pattern === 'bars') {
+    ctx.fillStyle = hexToRgba(c.bar, 0.72);
+    for (const bx of [0.255, 0.135, 0.015, -0.105, -0.225, -0.325]) {
+      const w = 0.038;
+      ctx.beginPath();
+      ctx.moveTo(bx * L, -top * 1.02);
+      ctx.bezierCurveTo((bx + w * 0.35) * L, -top * 0.35, (bx + w * 0.35) * L, bot * 0.35, bx * L, bot * 1.02);
+      ctx.lineTo((bx - w) * L, bot * 1.02);
+      ctx.bezierCurveTo((bx - w * 0.7) * L, bot * 0.3, (bx - w * 0.7) * L, -top * 0.3, (bx - w) * L, -top * 1.02);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = hexToRgba(c.bar, 0.38);
+    ctx.beginPath(); ctx.ellipse(L * 0.32, -top * 0.16, L * 0.1, L * 0.045, -0.15, 0, Math.PI * 2); ctx.fill();
+  } else if (c.pattern === 'scales') {
+    ctx.strokeStyle = hexToRgba(c.sheen, 0.28); ctx.lineWidth = Math.max(0.7, L * 0.006);
+    const stepX = L * 0.062, stepY = L * 0.055;
+    for (let row = -2; row <= 2; row += 1) {
+      for (let col = 0; col < 11; col += 1) {
+        const cx = L * (0.20 - col * 0.052) + (row % 2 ? stepX * 0.5 : 0);
+        const cy = row * stepY + L * 0.02;
+        ctx.beginPath();
+        ctx.arc(cx - L * 0.02, cy, stepY * 0.72, -1.15, 1.15);
+        ctx.stroke();
+      }
+    }
+    const g = ctx.createLinearGradient(L * 0.4, 0, -L * 0.38, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.25, hexToRgba(c.accent, 0.78));
+    g.addColorStop(0.85, hexToRgba(c.accent, 0.5));
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(-L * 0.4, -L * 0.004, L * 0.82, L * 0.02);
+  } else if (c.pattern === 'stars') {
+    /* koi-like molten patch + constellation + star field */
+    const patch = ctx.createRadialGradient(L * 0.16, -top * 0.42, 0, L * 0.16, -top * 0.42, L * 0.28);
+    patch.addColorStop(0, hexToRgba(c.accent, 0.55));
+    patch.addColorStop(0.55, hexToRgba(c.accent, 0.18));
+    patch.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = patch;
+    ctx.beginPath(); ctx.ellipse(L * 0.14, -top * 0.35, L * 0.24, L * 0.12, -0.2, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = hexToRgba(c.accent, 0.55); ctx.lineWidth = Math.max(0.8, L * 0.005);
+    ctx.beginPath();
+    ctx.moveTo(L * 0.34, -top * 0.05); ctx.lineTo(L * 0.12, -top * 0.22); ctx.lineTo(-L * 0.06, -top * 0.08); ctx.lineTo(-L * 0.24, -top * 0.2);
+    ctx.stroke();
+    ctx.shadowColor = hexToRgba(c.glow, 0.95); ctx.shadowBlur = L * 0.06;
+    const stars = [[0.34, -0.1, 0.010], [0.12, -0.25, 0.013], [-0.06, -0.11, 0.009], [-0.24, -0.23, 0.012], [0.24, 0.12, 0.010], [0.04, 0.14, 0.009], [-0.14, 0.1, 0.011], [-0.3, -0.02, 0.008], [0.4, 0.02, 0.007], [-0.02, -0.3, 0.007], [0.2, -0.02, 0.006], [-0.2, 0.18, 0.006]];
+    for (const [x, y, r] of stars) {
+      ctx.fillStyle = hexToRgba('#fff6dc', 0.95);
+      ctx.beginPath(); ctx.arc(x * L, y * L, Math.max(0.9, r * L), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+  ctx.restore();
+}
+
+function drawBody(ctx, L, c) {
+  const top = c.top * L, bot = c.bot * L;
+  ctx.save();
+  bodyShape(ctx, L, c);
+  const g = ctx.createLinearGradient(0, -top * 1.06, 0, bot * 1.06);
+  g.addColorStop(0, c.back);
+  g.addColorStop(0.26, c.upper);
+  g.addColorStop(0.58, c.flank);
+  g.addColorStop(0.84, c.sheen);
+  g.addColorStop(1, c.belly);
+  ctx.fillStyle = g;
+  ctx.shadowColor = hexToRgba(c.glow, 0.28); ctx.shadowBlur = L * 0.07;
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = hexToRgba(c.detail, 0.35); ctx.lineWidth = Math.max(0.8, L * 0.009); ctx.stroke();
+
+  /* clipped shading: upper sheen + belly shadow + rim light */
+  ctx.save();
+  bodyShape(ctx, L, c); ctx.clip();
+  const sheen = ctx.createRadialGradient(L * 0.1, -top * 0.5, 0, L * 0.1, -top * 0.5, L * 0.42);
+  sheen.addColorStop(0, hexToRgba(c.rim, 0.34));
+  sheen.addColorStop(0.5, hexToRgba(c.sheen, 0.12));
+  sheen.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = sheen;
+  ctx.fillRect(-L * 0.55, -L * 0.6, L * 1.2, L * 1.2);
+  const belly = ctx.createLinearGradient(0, bot * 0.1, 0, bot * 1.1);
+  belly.addColorStop(0, hexToRgba(c.detail, 0));
+  belly.addColorStop(1, hexToRgba(c.detail, 0.22));
+  ctx.fillStyle = belly;
+  ctx.fillRect(-L * 0.55, -L * 0.6, L * 1.2, L * 1.2);
+  ctx.restore();
+
+  /* rim light on dorsal edge */
+  ctx.save();
+  topEdge(ctx, L, c);
+  ctx.strokeStyle = hexToRgba(c.rim, 0.55); ctx.lineWidth = Math.max(1, L * 0.012); ctx.lineCap = 'round';
+  ctx.shadowColor = hexToRgba(c.glow, 0.55); ctx.shadowBlur = L * 0.05;
+  ctx.stroke();
+  ctx.restore();
+
+  /* gill cover */
+  ctx.save();
+  ctx.strokeStyle = hexToRgba(c.detail, 0.36); ctx.lineWidth = Math.max(0.8, L * 0.007); ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(L * 0.215, -top * 0.66);
+  ctx.quadraticCurveTo(L * 0.27, 0, L * 0.195, bot * 0.56);
+  ctx.stroke();
+  ctx.strokeStyle = hexToRgba(c.rim, 0.3); ctx.lineWidth = Math.max(0.6, L * 0.005);
+  ctx.beginPath();
+  ctx.moveTo(L * 0.235, -top * 0.56);
+  ctx.quadraticCurveTo(L * 0.285, 0, L * 0.215, bot * 0.46);
+  ctx.stroke();
+  ctx.restore();
+
+  /* mouth */
+  ctx.save();
+  ctx.strokeStyle = hexToRgba(c.detail, 0.55); ctx.lineWidth = Math.max(0.9, L * 0.008); ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(L * 0.495, L * 0.004);
+  ctx.quadraticCurveTo(L * 0.47, L * 0.028, L * 0.445, L * 0.02);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPectoral(ctx, L, c) {
+  const top = c.top * L;
+  const gx = L * 0.175, gy = top * 0.22;
+  ctx.save();
+  ctx.translate(gx, gy);
+  ctx.rotate(0.32);
+  ctx.fillStyle = finFill(ctx, L, c, 0.78);
+  ctx.strokeStyle = hexToRgba(c.finEdge, 0.34);
+  ctx.lineWidth = Math.max(0.5, L * 0.005);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  if (c.pect === 'wing') {
+    ctx.bezierCurveTo(-L * 0.04, L * 0.07, -L * 0.17, L * 0.17, -L * 0.25, L * 0.21);
+    ctx.quadraticCurveTo(-L * 0.14, L * 0.10, -L * 0.11, L * 0.02);
+  } else if (c.pect === 'slim') {
+    ctx.bezierCurveTo(-L * 0.03, L * 0.04, -L * 0.13, L * 0.09, -L * 0.19, L * 0.10);
+    ctx.quadraticCurveTo(-L * 0.09, L * 0.05, -L * 0.07, L * 0.005);
+  } else {
+    ctx.bezierCurveTo(-L * 0.03, L * 0.055, -L * 0.115, L * 0.125, -L * 0.165, L * 0.145);
+    ctx.quadraticCurveTo(-L * 0.085, L * 0.07, -L * 0.075, L * 0.012);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.globalAlpha = 0.35; ctx.strokeStyle = hexToRgba(c.finEdge, 0.85); ctx.lineWidth = Math.max(0.5, L * 0.004);
+  const reach = c.pect === 'wing' ? 0.21 : 0.13;
+  ctx.beginPath(); ctx.moveTo(-L * 0.015, L * 0.008);
+  ctx.quadraticCurveTo(-L * 0.06, L * (reach * 0.62), -L * (reach * 0.9), L * (reach * 0.85));
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawEye(ctx, L, c) {
+  const top = c.top * L;
+  const ex = L * 0.325, ey = -top * c.eyeY, R = L * c.eyeR;
+  ctx.save();
+  const glow = ctx.createRadialGradient(ex, ey, R * 0.4, ex, ey, R * 2.4);
+  glow.addColorStop(0, hexToRgba(c.glow, 0.34)); glow.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(ex, ey, R * 2.4, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = hexToRgba(c.detail, 0.55);
+  ctx.beginPath(); ctx.arc(ex, ey, R * 1.22, 0, Math.PI * 2); ctx.fill();
+  const iris = ctx.createRadialGradient(ex - R * 0.2, ey - R * 0.25, R * 0.1, ex, ey, R);
+  iris.addColorStop(0, '#ffffff');
+  iris.addColorStop(0.35, c.iris);
+  iris.addColorStop(1, hexToRgba(c.detail, 0.95));
+  ctx.fillStyle = iris;
+  ctx.beginPath(); ctx.arc(ex, ey, R, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#050b14';
+  ctx.beginPath(); ctx.arc(ex + R * 0.06, ey + R * 0.02, R * 0.56, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.92)';
+  ctx.beginPath(); ctx.arc(ex - R * 0.22, ey - R * 0.28, Math.max(0.8, R * 0.24), 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.55)';
+  ctx.beginPath(); ctx.arc(ex + R * 0.3, ey + R * 0.36, Math.max(0.5, R * 0.12), 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawWhiskers(ctx, L, c) {
+  if (!c.whiskers) return;
+  const bot = c.bot * L;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = hexToRgba(c.accent, 0.85);
+  ctx.shadowColor = hexToRgba(c.glow, 0.7); ctx.shadowBlur = L * 0.04;
+  ctx.lineWidth = Math.max(1, L * 0.009);
+  ctx.beginPath();
+  ctx.moveTo(L * 0.43, bot * 0.24);
+  ctx.bezierCurveTo(L * 0.46, bot * 0.75, L * 0.34, bot * 1.05, L * 0.24, bot * 1.2);
+  ctx.stroke();
+  ctx.globalAlpha = 0.7;
+  ctx.beginPath();
+  ctx.moveTo(L * 0.445, bot * 0.2);
+  ctx.bezierCurveTo(L * 0.52, bot * 0.6, L * 0.46, bot * 0.92, L * 0.38, bot * 1.04);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawCrest(ctx, L, c) {
+  if (!c.crest) return;
+  const top = c.top * L;
+  ctx.save();
+  const g = ctx.createLinearGradient(0, -top * 2.2, 0, -top * 0.8);
+  g.addColorStop(0, hexToRgba('#fff3cf', 0.95));
+  g.addColorStop(0.6, hexToRgba(c.accent, 0.9));
+  g.addColorStop(1, hexToRgba(c.accent, 0.2));
+  ctx.fillStyle = g;
+  ctx.shadowColor = hexToRgba(c.accent, 0.8); ctx.shadowBlur = L * 0.07;
+  ctx.beginPath();
+  ctx.moveTo(L * 0.16, -top * 0.9);
+  ctx.bezierCurveTo(L * 0.13, -top * 1.55, L * 0.06, -top * 2.0, -L * 0.015, -top * 2.25);
+  ctx.bezierCurveTo(L * 0.01, -top * 1.8, -L * 0.005, -top * 1.5, -L * 0.05, -top * 1.35);
+  ctx.bezierCurveTo(-L * 0.005, -top * 1.32, L * 0.025, -top * 1.15, L * 0.03, -top * 0.9);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+function drawAura(ctx, cx, cy, L, c, halo) {
+  ctx.save();
+  const R = L * 0.62;
+  const g = ctx.createRadialGradient(cx, cy, R * 0.15, cx, cy, R * 1.25);
+  g.addColorStop(0, hexToRgba(c.glow, c.aura * 0.55));
+  g.addColorStop(0.55, hexToRgba(c.glow, c.aura * 0.2));
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.35, R * 0.9, 0, 0, Math.PI * 2); ctx.fill();
+
+  if (halo) {
+    ctx.save();
+    ctx.strokeStyle = hexToRgba('#ffe3a6', 0.55);
+    ctx.shadowColor = hexToRgba('#ffd483', 0.85); ctx.shadowBlur = L * 0.06;
+    ctx.lineWidth = Math.max(1, L * 0.008);
+    ctx.beginPath(); ctx.ellipse(cx - L * 0.02, cy - L * 0.01, L * 0.58, L * 0.36, -0.12, 0.35, Math.PI * 2 - 0.55); ctx.stroke();
+    ctx.globalAlpha = 0.45;
+    ctx.beginPath(); ctx.ellipse(cx - L * 0.02, cy - L * 0.01, L * 0.68, L * 0.43, 0.1, 0.6, Math.PI * 1.85); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawFish(canvas, c) {
+  const dpr = 2, W = 450, H = 310;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  /* soft card ambient */
+  const amb = ctx.createRadialGradient(W * 0.52, H * 0.46, 10, W * 0.52, H * 0.46, W * 0.55);
+  amb.addColorStop(0, hexToRgba(c.glow, 0.16));
+  amb.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = amb; ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 16; i += 1) {
+    const x = ((i * 97 + 31) % 430) + 10, y = ((i * 53 + 17) % 260) + 22;
+    ctx.fillStyle = hexToRgba('#cfe8ff', 0.05 + (i % 3) * 0.025);
+    ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * 0.4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const L = c.size, cx = W * 0.54, cy = H * 0.51;
+
+  drawAura(ctx, cx, cy, L, c, c.halo);
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(-0.045);
+  const sway = 0.0;
+  drawTail(ctx, L, c);
+  drawDorsal(ctx, L, c);
+  drawAnal(ctx, L, c);
+  drawPelvic(ctx, L, c);
+  drawCrest(ctx, L, c);
+  drawBody(ctx, L, c);
+  drawPattern(ctx, L, c);
+  drawPectoral(ctx, L, c);
+  drawWhiskers(ctx, L, c);
+  drawEye(ctx, L, c);
+  ctx.restore();
+
+  /* floor shadow */
+  const sh = ctx.createRadialGradient(W * 0.54, H * 0.88, 4, W * 0.54, H * 0.88, 110);
+  sh.addColorStop(0, 'rgba(0,4,12,0.42)'); sh.addColorStop(1, 'rgba(0,4,12,0)');
+  ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(W * 0.54, H * 0.88, 120, 16, 0, 0, Math.PI * 2); ctx.fill();
+}
+
+const grid = document.getElementById('grid');
+for (const skin of SKINS) {
+  const card = document.createElement('section');
+  card.className = 'card';
+  const canvas = document.createElement('canvas');
+  card.appendChild(canvas);
+  const meta = document.createElement('div');
+  meta.className = 'meta';
+  const swat = [skin.upper, skin.flank, skin.accent, skin.belly]
+    .map(col => `<i class="sw" style="background:${col}"></i>`).join('');
+  meta.innerHTML = `
+    <div class="row"><span class="name">${skin.name}</span><span class="lv">${skin.level}</span></div>
+    <div class="desc">${skin.desc}</div>
+    <div class="sub"><span>${skin.sub}</span><span class="swatches">${swat}</span></div>`;
+  card.appendChild(meta);
+  grid.appendChild(card);
+  drawFish(canvas, skin);
+}
+
+const only = new URLSearchParams(location.search).get('only');
+if (only !== null) {
+  document.querySelectorAll('.card').forEach((el, i) => { el.style.display = i === Number(only) ? '' : 'none'; });
+  document.querySelector('header').style.display = 'none';
+  document.getElementById('grid').style.gridTemplateColumns = '1fr';
+  document.getElementById('grid').style.maxWidth = '760px';
+  document.getElementById('grid').style.marginTop = '20px';
+}
+</script>
+</body>
+</html>

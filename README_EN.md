@@ -13,9 +13,10 @@ English | [中文](README.md)
 - Deep-blue gradients, translucent glass surfaces, and theme tokens.
 - A procedural fluid background that responds to pointer movement.
 - A Canvas2D elastic grid.
-- A mixed-size school of fish that schools, feeds on shrimp and flees a predator; moving the mouse into the school scatters it, and eaten fish respawn.
-- The big fish sprints to hunt and grows with each meal; it starves if it cannot find food, and the school scavenges its carcass.
-- Controls for enabling effects and adjusting their intensity.
+- A level-based fish ecosystem (L1–L6+, no growth cap): higher levels prey on any lower level, same-level fish never eat each other; L1 only eats shrimp, L2+ eat lower-level fish and carcasses. Eating evolves fish without limit; 60 s without a meal means starvation and a corpse.
+- Shrimp (6–10) and L1 (6–10) are maintained by spawners; L2+ fish have a 25 s post-meal handling period and carrying feedback, settling around 4–8 fish with multiple same-level individuals possible. A nearby mouse scatters the school.
+- Per-level skins (Lantern Tetra / Silver Dart / Copper Perch / Jade Arowana / Abyssal Kun / Taixu Kun) with colour variants, switching skin the moment a fish levels up.
+- Controls for enabling effects and adjusting their intensity, a frame-time budget, and Q0–Q3 adaptive quality.
 - Support for `prefers-reduced-motion`, coarse pointers, and page visibility changes.
 - Cleanup of animations, event listeners, DOM nodes, and graphic resources on unload.
 

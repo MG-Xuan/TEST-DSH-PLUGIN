@@ -1,122 +1,12 @@
-const freezePalette = (palette) => Object.freeze({ ...palette })
+const LEVEL_BASE_THRESHOLD = 36
+const LEVEL_STEP = 20
 
-const freezeFish = (fish) => Object.freeze({
-  ...fish,
-  palette: freezePalette(fish.palette),
-  bars: fish.bars ? Object.freeze([...fish.bars]) : undefined,
-})
-
-const SCHOOL_BLUE = {
-  back: '#12334d',
-  upper: '#2f6392',
-  flank: '#6aa4cf',
-  sheen: '#8fbfdc',
-  belly: '#b7d6e8',
-  fin: '#5b93bd',
-  finEdge: '#a8d0e8',
-  rim: '#cfe9f8',
-  detail: '#0b2237',
-  eye: '#061019',
-  iris: '#bfe2fb',
+export function fishLevelForLength(length) {
+  if (!(length >= LEVEL_BASE_THRESHOLD)) return 1
+  return 2 + Math.floor((length - LEVEL_BASE_THRESHOLD) / LEVEL_STEP)
 }
 
-const SCHOOL_TEAL = {
-  back: '#123a48',
-  upper: '#2f7185',
-  flank: '#67b3c2',
-  sheen: '#94d4dd',
-  belly: '#c4e7ec',
-  fin: '#5aa3b2',
-  finEdge: '#a7dbe3',
-  rim: '#d6f3f8',
-  detail: '#0a2630',
-  eye: '#041014',
-  iris: '#c9f0f5',
-}
-
-const GOLD_DEEP = {
-  back: '#544216',
-  upper: '#8a6f34',
-  flank: '#cdaa55',
-  sheen: '#d3b76a',
-  belly: '#ddc98f',
-  fin: '#b99a50',
-  finEdge: '#e0cb8c',
-  rim: '#f7e7b3',
-  detail: '#332711',
-  eye: '#140d03',
-  iris: '#f5dc9a',
-}
-
-const GOLD_LIGHT = {
-  back: '#5f4c1c',
-  upper: '#9a7c3c',
-  flank: '#d8b866',
-  sheen: '#e3ca83',
-  belly: '#ead8a4',
-  fin: '#c6a75c',
-  finEdge: '#ecd9a0',
-  rim: '#faedc2',
-  detail: '#382b13',
-  eye: '#150e04',
-  iris: '#f7e2a8',
-}
-
-/* A perch-like predator: olive back, bronze flank and dark vertical bars. */
-const PREDATOR = {
-  back: '#1c2b1c',
-  upper: '#4d5b2c',
-  flank: '#a99a5e',
-  sheen: '#cfc489',
-  belly: '#e3dbb6',
-  fin: '#7c7c45',
-  finEdge: '#bdb580',
-  rim: '#d5cf9c',
-  detail: '#141c11',
-  eye: '#080c06',
-  iris: '#d4cb7a',
-  bar: '#1a291b',
-}
-
-const SCHOOL_PALETTES = Object.freeze([SCHOOL_BLUE, SCHOOL_TEAL])
-const GOLD_PALETTES = Object.freeze([GOLD_DEEP, GOLD_LIGHT])
-
-function schoolFish(id, index, length, speed, tailFrequency, swimAmplitude, palette, initialX, initialY, initialHeading) {
-  return freezeFish({
-    id,
-    role: 'prey',
-    group: 'school',
-    length,
-    speed,
-    maxTurnRate: 2.5,
-    tailFrequency,
-    swimAmplitude,
-    opacity: 0.85 + index * 0.005,
-    palette,
-    initialX,
-    initialY,
-    initialHeading,
-  })
-}
-
-function goldFish(id, index, length, speed, tailFrequency, swimAmplitude, palette, initialX, initialY, initialHeading) {
-  return freezeFish({
-    id,
-    role: 'prey',
-    group: 'pair',
-    length,
-    speed,
-    maxTurnRate: 2.05,
-    tailFrequency,
-    swimAmplitude,
-    opacity: 0.9,
-    bodyDepthScale: 1.04,
-    palette,
-    initialX,
-    initialY,
-    initialHeading,
-  })
-}
+const freezeFishSpec = (spec) => Object.freeze({ ...spec })
 
 export const OFFICIAL_FISH_PROFILE = Object.freeze({
   frameInterval: 1000 / 30,
@@ -135,6 +25,24 @@ export const OFFICIAL_FISH_PROFILE = Object.freeze({
   tailFrequency: 2.2,
   fluidRadius: 0.065,
   fluidStrength: 0.55,
+
+  levels: Object.freeze({
+    baseThreshold: LEVEL_BASE_THRESHOLD,
+    step: LEVEL_STEP,
+    maxLength: Infinity,
+  }),
+
+  growth: Object.freeze({
+    perShrimp: 2.0,
+    fromPreyFactor: 0.25,
+    minFromPrey: 2,
+    perCorpseBite: 1,
+  }),
+
+  starvation: Object.freeze({
+    seconds: 60,
+  }),
+
   schooling: Object.freeze({
     separationRadius: 38,
     separationWeight: 1,
@@ -148,60 +56,63 @@ export const OFFICIAL_FISH_PROFILE = Object.freeze({
     fleeRadius: 220,
     fleeWeight: 4.6,
     panicSeconds: 2.2,
-    panicSpeedBoost: 1.7,
+    panicSpeedBoost: 1.5,
     startleSeconds: 0.6,
-    startleSpeedBoost: 2.5,
+    startleSpeedBoost: 2.0,
     fleeTurnBoost: 1.7,
     pointerScareRadius: 260,
     pointerFleeRadius: 170,
     pointerFleeWeight: 8,
     pointerEscapeWeight: 4,
     pointerPanicSeconds: 1.8,
-    panicCohesionScale: 0.05,
+    panicCohesionScale: 0.25,
   }),
-  predation: Object.freeze({
+
+  speed: Object.freeze({
+    levelGain: 0.15,
+  }),
+
+  hunting: Object.freeze({
     huntRadius: 340,
-    huntGroups: Object.freeze(['school']),
-    biteRadius: 15,
-    biteLengthFactor: 0.16,
-    satietySeconds: 5,
-    gulpDecay: 1.4,
-    respawnMinSeconds: 4,
-    respawnMaxSeconds: 7,
-    sprintSpeed: 1.85,
     sprintRadius: 280,
+    sprintSpeed: 2.0,
     sprintAcceleration: 6,
     sprintStaminaSeconds: 1.15,
     sprintRecoverySeconds: 2.2,
-    starvationSeconds: 20,
-    initialHungerSeconds: 8,
-    growthPerMeal: 3,
-    maxLength: 96,
-    successorDelaySeconds: 12,
-    newPredatorLength: 56,
-    fadeSeconds: 0.8,
-    effectSeconds: 0.55,
+    satietySeconds: 25,
+    biteRadius: 15,
+    biteLengthFactor: 0.16,
+    mouthLengthFactor: 0.42,
+    chaseDesire: 3.4,
   }),
+
   feeding: Object.freeze({
     foodWeight: 1.8,
-    growthPerShrimp: 0.45,
-    growthPerBite: 1,
-    maxPreyLength: 46,
     rushSpeed: 1.45,
     shrimpDetectRadius: 150,
-    shrimpEatFactor: 0.55,
+    shrimpEatLengthFactor: 0.3,
     corpseDetectRadius: 900,
     corpseBiteRadiusFactor: 0.35,
     corpseBiteCooldown: 0.6,
-    corpseBitesPerLength: 0.16,
-    corpseMinBiomass: 6,
   }),
+
+  corpse: Object.freeze({
+    decaySeconds: 60,
+    emergencyDecaySeconds: 30,
+    maxCount: 6,
+    biomassMin: 6,
+    biomassFactor: 0.16,
+  }),
+
   shrimp: Object.freeze({
     count: 7,
     length: 14,
     speed: 9,
-    respawnMinSeconds: 7,
-    respawnMaxSeconds: 12,
+    minCount: 6,
+    maxCount: 10,
+    emergencyInterval: Object.freeze([1, 2]),
+    normalInterval: Object.freeze([2, 4]),
+    margin: 16,
     palette: Object.freeze({
       body: '#e2bd94',
       shell: '#f6e2c4',
@@ -209,52 +120,85 @@ export const OFFICIAL_FISH_PROFILE = Object.freeze({
       eye: '#1a1008',
     }),
   }),
-  corpse: Object.freeze({
-    palette: Object.freeze({
-      back: '#303532',
-      upper: '#62665a',
-      flank: '#aaa995',
-      sheen: '#cbc8b5',
-      belly: '#dedbca',
-      fin: '#818575',
-      finEdge: '#bab8a6',
-      rim: '#d1ceb9',
-      detail: '#1c1f1a',
-      eye: '#0f110d',
-      iris: '#aaa995',
-      bar: '#252924',
-    }),
+
+  population: Object.freeze({
+    l1Min: 6,
+    l1Max: 10,
+    l1EmergencyInterval: Object.freeze([0.8, 1.5]),
+    l1NormalInterval: Object.freeze([1.5, 3]),
+    totalFishCap: 28,
+    spawnProtectionSeconds: 2,
+    fadeSeconds: 0.8,
+    spawnEdgeCandidates: 2,
+    l1MinLength: 26,
+    l1MaxLength: 35,
+    l1MinSpeed: 35,
+    l1MaxSpeed: 42,
+    l1TailMin: 2.85,
+    l1TailMax: 3.35,
+    l1SwimMin: 0.082,
+    l1SwimMax: 0.096,
+    l1TurnRate: 2.5,
   }),
+
+  carrying: Object.freeze({
+    comfort: 8,
+    release: 6,
+    emergency: 12,
+    recover: 9,
+    pressureFactor: 1.5,
+    emergencyFactor: 2.0,
+  }),
+
+  effects: Object.freeze({
+    biteSeconds: 0.55,
+    deathSeconds: 0.9,
+    maxBites: 8,
+  }),
+
+  performance: Object.freeze({
+    sampleCount: 60,
+    minSamples: 3,
+    degradeAvgMs: 14,
+    degradeP95Ms: 24,
+    recoverAvgMs: 8,
+    degradeHoldSeconds: 2,
+    recoverHoldSeconds: 10,
+    cooldownSeconds: 2,
+    qualityLevels: Object.freeze([
+      Object.freeze({ fps: 30, maxPixelRatio: 2, simplified: false }),
+      Object.freeze({ fps: 24, maxPixelRatio: 1.5, simplified: false }),
+      Object.freeze({ fps: 20, maxPixelRatio: 1, simplified: false }),
+      Object.freeze({ fps: 20, maxPixelRatio: 1, simplified: true }),
+    ]),
+  }),
+
   fish: Object.freeze([
-    freezeFish({
+    freezeFishSpec({
       id: 'predator',
-      role: 'predator',
-      group: 'predator',
+      group: 'solitary',
       length: 68,
       speed: 50,
       maxTurnRate: 2.35,
       tailFrequency: 1.7,
       swimAmplitude: 0.045,
-      bodyDepthScale: 1.32,
-      opacity: 0.95,
-      palette: PREDATOR,
-      bars: [0.28, 0.38, 0.48, 0.58, 0.68, 0.78],
+      variant: 0,
       initialX: 0.62,
       initialY: 0.32,
       initialHeading: 2.6,
     }),
 
-    schoolFish('school-1', 0, 30, 38, 3.0, 0.088, SCHOOL_PALETTES[0], 0.3, 0.5, 0.2),
-    schoolFish('school-2', 1, 28, 41, 3.25, 0.094, SCHOOL_PALETTES[1], 0.34, 0.44, 0.8),
-    schoolFish('school-3', 2, 33, 36, 2.9, 0.084, SCHOOL_PALETTES[0], 0.27, 0.57, -0.4),
-    schoolFish('school-4', 3, 27, 42, 3.35, 0.096, SCHOOL_PALETTES[1], 0.37, 0.55, 1.2),
-    schoolFish('school-5', 4, 35, 35, 2.85, 0.082, SCHOOL_PALETTES[0], 0.24, 0.43, -0.8),
-    schoolFish('school-6', 5, 29, 40, 3.15, 0.09, SCHOOL_PALETTES[1], 0.32, 0.63, 0.5),
-    schoolFish('school-7', 6, 32, 37, 3.05, 0.086, SCHOOL_PALETTES[0], 0.29, 0.36, -0.2),
-    schoolFish('school-8', 7, 26, 40, 3.2, 0.092, SCHOOL_PALETTES[1], 0.35, 0.6, 1.0),
-    schoolFish('school-9', 8, 34, 35, 2.95, 0.084, SCHOOL_PALETTES[0], 0.39, 0.48, 0.4),
+    freezeFishSpec({ id: 'school-1', group: 'school', length: 30, speed: 38, maxTurnRate: 2.5, tailFrequency: 3.0, swimAmplitude: 0.088, variant: 0, initialX: 0.30, initialY: 0.50, initialHeading: 0.2 }),
+    freezeFishSpec({ id: 'school-2', group: 'school', length: 28, speed: 41, maxTurnRate: 2.5, tailFrequency: 3.25, swimAmplitude: 0.094, variant: 1, initialX: 0.34, initialY: 0.44, initialHeading: 0.8 }),
+    freezeFishSpec({ id: 'school-3', group: 'school', length: 33, speed: 36, maxTurnRate: 2.5, tailFrequency: 2.9, swimAmplitude: 0.084, variant: 0, initialX: 0.27, initialY: 0.57, initialHeading: -0.4 }),
+    freezeFishSpec({ id: 'school-4', group: 'school', length: 27, speed: 42, maxTurnRate: 2.5, tailFrequency: 3.35, swimAmplitude: 0.096, variant: 1, initialX: 0.37, initialY: 0.55, initialHeading: 1.2 }),
+    freezeFishSpec({ id: 'school-5', group: 'school', length: 35, speed: 35, maxTurnRate: 2.5, tailFrequency: 2.85, swimAmplitude: 0.082, variant: 0, initialX: 0.24, initialY: 0.43, initialHeading: -0.8 }),
+    freezeFishSpec({ id: 'school-6', group: 'school', length: 29, speed: 40, maxTurnRate: 2.5, tailFrequency: 3.15, swimAmplitude: 0.09, variant: 1, initialX: 0.32, initialY: 0.63, initialHeading: 0.5 }),
+    freezeFishSpec({ id: 'school-7', group: 'school', length: 32, speed: 37, maxTurnRate: 2.5, tailFrequency: 3.05, swimAmplitude: 0.086, variant: 0, initialX: 0.29, initialY: 0.36, initialHeading: -0.2 }),
+    freezeFishSpec({ id: 'school-8', group: 'school', length: 26, speed: 40, maxTurnRate: 2.5, tailFrequency: 3.2, swimAmplitude: 0.092, variant: 1, initialX: 0.35, initialY: 0.60, initialHeading: 1.0 }),
+    freezeFishSpec({ id: 'school-9', group: 'school', length: 34, speed: 35, maxTurnRate: 2.5, tailFrequency: 2.95, swimAmplitude: 0.084, variant: 0, initialX: 0.39, initialY: 0.48, initialHeading: 0.4 }),
 
-    goldFish('pair-1', 0, 44, 34, 2.3, 0.07, GOLD_PALETTES[0], 0.72, 0.64, 2.9),
-    goldFish('pair-2', 1, 39, 36, 2.4, 0.072, GOLD_PALETTES[1], 0.77, 0.7, 3.2),
+    freezeFishSpec({ id: 'pair-1', group: 'pair', length: 44, speed: 34, maxTurnRate: 2.05, tailFrequency: 2.3, swimAmplitude: 0.07, variant: 1, initialX: 0.72, initialY: 0.64, initialHeading: 2.9 }),
+    freezeFishSpec({ id: 'pair-2', group: 'pair', length: 39, speed: 36, maxTurnRate: 2.05, tailFrequency: 2.4, swimAmplitude: 0.072, variant: 1, initialX: 0.77, initialY: 0.70, initialHeading: 3.2 }),
   ]),
 })
