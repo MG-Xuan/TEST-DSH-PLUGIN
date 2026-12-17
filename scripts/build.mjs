@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const clientPath = resolve(root, 'src/client/index.js')
@@ -17,6 +17,7 @@ const elasticGridProfile = await readFile(resolve(root, 'src/client/elastic-grid
 const elasticGrid = await readFile(resolve(root, 'src/client/elastic-grid.js'), 'utf8')
 
 const transformModule = (source) => source
+  .replace(/\r\n/g, '\n')
   .replace(/^import[\s\S]*?from '[^']+'\n/gm, '')
   .replace(/export const /g, 'const ')
   .replace(/export function /g, 'function ')
@@ -36,7 +37,7 @@ const output = [
   "window.__ModuleLoader__.load({ id: 'dsh-official-homepage-theme', factory: (require) => {",
   'var module = { exports: {} };',
   'var exports = module.exports;',
-  `const OFFICIAL_HARNESS_THEME_CSS = ${JSON.stringify((await import(resolve(root, 'src/client/theme.css.js'))).OFFICIAL_HARNESS_THEME_CSS)};`,
+  `const OFFICIAL_HARNESS_THEME_CSS = ${JSON.stringify((await import(pathToFileURL(resolve(root, 'src/client/theme.css.js')).href)).OFFICIAL_HARNESS_THEME_CSS)};`,
   transformedFluidProfile,
   transformedFluidShaders,
   transformedFishProfile,
