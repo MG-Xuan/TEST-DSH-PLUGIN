@@ -2,7 +2,7 @@
   "name": "dsh-fish-ecosystem-theme",
   "version": "1.1.0",
   "type": "module",
-  "description": "DSH Web 首页主题插件（等级生态鱼群改版）：流体鼠标效果、弹性网格、L1–L6+ 等级鱼群与等级皮肤。",
+  "description": "DSH Web 首页主题插件（等级生态鱼群改版，基于 JohnnyTing/dsh-official-homepage-theme）：流体鼠标效果、弹性网格、L1–L6+ 等级鱼群与等级皮肤。",
   "repository": {
     "type": "git",
     "url": "https://github.com/MG-Xuan/TEST-DSH-PLUGIN"
@@ -58,5 +58,12 @@
   "dependencies": {
     "@deepseek-ai/schemastery": "3.18.4"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "author": "JohnnyTing",
+  "contributors": [
+    {
+      "name": "MG-Xuan",
+      "url": "https://github.com/MG-Xuan"
+    }
+  ]
 }

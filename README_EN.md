@@ -4,9 +4,20 @@ English | [中文](README.md)
 
 `dsh-fish-ecosystem-theme` brings the [official DeepSeek Harness homepage](https://www.deepseek.com/harness/en/) look to DSH Web without changing the page structure or interactions. It includes a fluid background, a pointer-reactive elastic grid, and a small school of animated fish with a predator.
 
+> **Origin**: This project is a modified fork of **[JohnnyTing/dsh-official-homepage-theme](https://github.com/JohnnyTing/dsh-official-homepage-theme)** by [JohnnyTing](https://github.com/JohnnyTing) (MIT License). The base theme styling and fluid/grid effects come from the original author; this fork redesigns the fish into a level-based ecosystem (predation, growth, starvation, spawners, carrying feedback) and adds per-level skins.
+
 ![Theme preview](https://raw.githubusercontent.com/MG-Xuan/TEST-DSH-PLUGIN/main/static/preview.gif)
 ![Theme screenshot](https://raw.githubusercontent.com/MG-Xuan/TEST-DSH-PLUGIN/main/static/preview.png)
 ![Settings screenshot](https://raw.githubusercontent.com/MG-Xuan/TEST-DSH-PLUGIN/main/static/settings.png)
+
+## Credits & Origin
+
+- **Original author**: [JohnnyTing](https://github.com/JohnnyTing)
+- **Original project**: [JohnnyTing/dsh-official-homepage-theme](https://github.com/JohnnyTing/dsh-official-homepage-theme) (this fork is based on v1.0.14)
+- **Original npm package**: `dsh-official-homepage-theme`
+- **This repository**: [MG-Xuan/TEST-DSH-PLUGIN](https://github.com/MG-Xuan/TEST-DSH-PLUGIN)
+- **License**: [MIT](./LICENSE), retaining the original copyright notice `Copyright (c) 2026 JohnnyTing`
+- **Changes in this fork**: level-based fish ecosystem (L1–L6+, higher levels eat lower levels, L1 eats shrimp only, starvation after 60 s without food, shrimp/L1 spawners, carrying feedback), per-level Canvas2D skins with upgrade reskinning, frame-time budget and Q0–Q3 adaptive quality, Windows build fixes — see [docs/fish-ecosystem-prd.md](./docs/fish-ecosystem-prd.md).
 
 ## Features
 
