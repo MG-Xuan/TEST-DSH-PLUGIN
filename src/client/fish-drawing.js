@@ -574,6 +574,8 @@ function drawBody(ctx, L, skin) {
   ctx.quadraticCurveTo(L * 0.47, L * 0.028, L * 0.445, L * 0.02)
   ctx.stroke()
   ctx.restore()
+
+  ctx.restore()
 }
 
 function drawPectoral(ctx, L, skin) {

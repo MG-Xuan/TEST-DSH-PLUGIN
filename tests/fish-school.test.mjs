@@ -674,6 +674,43 @@ test('drawing helper keeps fish silhouette, pose and renders every level without
   drawShrimp(context, { x: 20, y: 20, heading: 0, size: 14 }, OFFICIAL_FISH_PROFILE.shrimp.palette)
 })
 
+test('every fish drawing path balances canvas save and restore', () => {
+  const noop = () => {}
+  const gradient = { addColorStop: noop }
+  const makeContext = () => {
+    const state = { depth: 0, minDepth: 0, saves: 0, restores: 0 }
+    const context = new Proxy({}, {
+      get: (target, key) => {
+        if (key === 'save') return () => { state.depth += 1; state.saves += 1 }
+        if (key === 'restore') return () => { state.depth -= 1; state.restores += 1; state.minDepth = Math.min(state.minDepth, state.depth) }
+        return target[key] ?? (key.startsWith('create') ? () => gradient : noop)
+      },
+      set: (target, key, value) => { target[key] = value; return true },
+    })
+    return { context, state }
+  }
+  const drawAndCheck = (label, draw) => {
+    const { context, state } = makeContext()
+    draw(context)
+    assert.equal(state.depth, 0, `${label} must not leak canvas state (save ${state.saves} / restore ${state.restores})`)
+    assert.equal(state.minDepth, 0, `${label} must not call restore without a matching save`)
+  }
+  for (let level = 1; level <= 8; level += 1) {
+    for (const variant of [0, 1]) {
+      const skin = skinForLevel(level, variant)
+      drawAndCheck(`sample L${level}v${variant}`, (ctx) => drawFishSkinSample(ctx, skin, { level, x: 100, y: 100, length: 80 }))
+      drawAndCheck(`sample simple L${level}v${variant}`, (ctx) => drawFishSkinSample(ctx, skin, { level, x: 100, y: 100, length: 80, simple: true }))
+      const fish = { ...makeFish({ x: 120, y: 90, length: Math.max(30, 30 + level * 12), variant, level }), tailPhase: 1.7, turnRate: 0.8, gulp: 0.3, fade: 1, opacity: 1 }
+      drawAndCheck(`fish L${level}v${variant}`, (ctx) => drawOfficialFish(ctx, fish))
+      drawAndCheck(`fish bellyUp L${level}v${variant}`, (ctx) => drawOfficialFish(ctx, { ...fish, bellyUp: true }))
+      drawAndCheck(`fish simple L${level}v${variant}`, (ctx) => drawOfficialFish(ctx, { ...fish, renderSimple: true }))
+    }
+  }
+  drawAndCheck('corpse', (ctx) => drawFishCorpse(ctx, { x: 40, y: 40, heading: 1, length: 68, level: 3, variant: 0, biomass: 5, maxBiomass: 11, phase: 0.4 }))
+  drawAndCheck('corpse simple', (ctx) => drawFishCorpse(ctx, { x: 40, y: 40, heading: 1, length: 300, level: 8, variant: 1, biomass: 5, maxBiomass: 11, phase: 0.4 }, true))
+  drawAndCheck('shrimp', (ctx) => drawShrimp(ctx, { x: 20, y: 20, heading: 0, size: 14 }, OFFICIAL_FISH_PROFILE.shrimp.palette))
+})
+
 test('fish school renderer wires canvas, diagnostics, quality and cleanup', (t) => {
   const noop = () => {}
   const gradient = { addColorStop: noop }
