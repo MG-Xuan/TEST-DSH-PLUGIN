@@ -22,7 +22,7 @@ test('legacy host settings persist across restarts without browser storage', { s
   }
   try {
     ctx = await start()
-    const ns = 'dsh-official-homepage-theme'
+    const ns = 'dsh-fish-ecosystem-theme'
     assert.equal(ctx.settings.get(ns).enabled, true)
     await ctx.settings.update(ns, { enabled: false, gridEnabled: false, fishEnabled: false, intensity: 0.42 })
     await ctx.fiber.dispose()

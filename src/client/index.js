@@ -5,8 +5,8 @@ import { createOfficialElasticGrid } from './elastic-grid.js'
 import { createOfficialFishSchool } from './fish-school.js'
 import { createSettingsController, createHostSettingsForm } from './settings.js'
 
-const PLUGIN_ID = 'dsh-official-homepage-theme'
-const STYLE_SELECTOR = 'style[data-plugin-css="dsh-official-homepage-theme/theme.css"]'
+const PLUGIN_ID = 'dsh-fish-ecosystem-theme'
+const STYLE_SELECTOR = 'style[data-plugin-css="dsh-fish-ecosystem-theme/theme.css"]'
 const DARK_PALETTE_ATTRIBUTE = 'data-ds-dark-theme'
 
 export const inject = ['slots']

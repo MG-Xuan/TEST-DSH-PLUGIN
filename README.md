@@ -1,12 +1,12 @@
-# dsh-official-homepage-theme
+# dsh-fish-ecosystem-theme
 
 [English](README_EN.md) | 中文
 
-`dsh-official-homepage-theme` 是一个面向DSH Web的[DeepSeek Harness官方首页主题](https://www.deepseek.com/harness/en/)插件，在不改变DSH页面结构与交互的前提下，提供流体背景、鼠标弹性网格和可结群、会捕食的小鱼群。
+`dsh-fish-ecosystem-theme` 是一个面向DSH Web的[DeepSeek Harness官方首页主题](https://www.deepseek.com/harness/en/)插件，在不改变DSH页面结构与交互的前提下，提供流体背景、鼠标弹性网格和可结群、会捕食的小鱼群。
 
-![预览gif](https://raw.githubusercontent.com/JohnnyTing/dsh-official-homepage-theme/main/static/preview.gif)
-![预览图](https://raw.githubusercontent.com/JohnnyTing/dsh-official-homepage-theme/main/static/preview.png)
-![设置页](https://raw.githubusercontent.com/JohnnyTing/dsh-official-homepage-theme/main/static/settings.png)
+![预览gif](https://raw.githubusercontent.com/MG-Xuan/TEST-DSH-PLUGIN/main/static/preview.gif)
+![预览图](https://raw.githubusercontent.com/MG-Xuan/TEST-DSH-PLUGIN/main/static/preview.png)
+![设置页](https://raw.githubusercontent.com/MG-Xuan/TEST-DSH-PLUGIN/main/static/settings.png)
 
 
 ## 功能
@@ -26,7 +26,7 @@
 安装并启用：
 
 ```bash
-dsh plugin --profile web add dsh-official-homepage-theme
+dsh plugin --profile web add dsh-fish-ecosystem-theme
 ```
 
 ### 从 GitHub 安装
@@ -34,13 +34,13 @@ dsh plugin --profile web add dsh-official-homepage-theme
 直接安装 GitHub 仓库中的最新版本：
 
 ```bash
-dsh plugin --profile web add github:JohnnyTing/dsh-official-homepage-theme
+dsh plugin --profile web add github:MG-Xuan/TEST-DSH-PLUGIN
 ```
 
 本地开发时使用绝对路径：
 
 ```bash
-dsh plugin --profile web add /absolute/path/to/dsh-official-homepage-theme
+dsh plugin --profile web add /absolute/path/to/dsh-fish-ecosystem-theme
 ```
 
 该包携带 DSH bundle 配置，安装时会自动加入 profile 并加载主题；完成后刷新或重启 DSH Web。
@@ -48,7 +48,7 @@ dsh plugin --profile web add /absolute/path/to/dsh-official-homepage-theme
 ## 卸载
 
 ```bash
-dsh plugin --profile web remove dsh-official-homepage-theme
+dsh plugin --profile web remove dsh-fish-ecosystem-theme
 ```
 
 ## 本地开发
@@ -67,7 +67,7 @@ npm run test
 
 ## 更新版本
 ```bash
-npm run version:set -- 1.0.3
+npm run version:set -- 1.1.0
 ```
 
 ## 目录

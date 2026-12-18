@@ -24,7 +24,7 @@ test('real DSH Config saves all preferences to its profile and reloads after res
     await writeFile(join(dir, 'package.json'), JSON.stringify({ name: 'theme-config-test', private: true, dsh: { profile: { bundles: [] } } }))
     const base = join(temp, 'cordis.yml')
     await writeFile(base, '[]\n')
-    const id = 'dsh-official-homepage-theme'
+    const id = 'dsh-fish-ecosystem-theme'
     const patchPath = join(dir, 'cordis.patch.yml')
     await writeFile(patchPath, JSON.stringify([{ insert: [
       { id: 'config-editor', name: pathToFileURL(entry('dsh-config-editor')).href },

@@ -2,11 +2,11 @@
 
 English | [中文](README.md)
 
-`dsh-official-homepage-theme` brings the [official DeepSeek Harness homepage](https://www.deepseek.com/harness/en/) look to DSH Web without changing the page structure or interactions. It includes a fluid background, a pointer-reactive elastic grid, and a small school of animated fish with a predator.
+`dsh-fish-ecosystem-theme` brings the [official DeepSeek Harness homepage](https://www.deepseek.com/harness/en/) look to DSH Web without changing the page structure or interactions. It includes a fluid background, a pointer-reactive elastic grid, and a small school of animated fish with a predator.
 
-![Theme preview](https://raw.githubusercontent.com/JohnnyTing/dsh-official-homepage-theme/main/static/preview.gif)
-![Theme screenshot](https://raw.githubusercontent.com/JohnnyTing/dsh-official-homepage-theme/main/static/preview.png)
-![Settings screenshot](https://raw.githubusercontent.com/JohnnyTing/dsh-official-homepage-theme/main/static/settings.png)
+![Theme preview](https://raw.githubusercontent.com/MG-Xuan/TEST-DSH-PLUGIN/main/static/preview.gif)
+![Theme screenshot](https://raw.githubusercontent.com/MG-Xuan/TEST-DSH-PLUGIN/main/static/preview.png)
+![Settings screenshot](https://raw.githubusercontent.com/MG-Xuan/TEST-DSH-PLUGIN/main/static/settings.png)
 
 ## Features
 
@@ -30,7 +30,7 @@ English | [中文](README.md)
 Install the published package:
 
 ```bash
-dsh plugin --profile web add dsh-official-homepage-theme
+dsh plugin --profile web add dsh-fish-ecosystem-theme
 ```
 
 ### Install from GitHub
@@ -38,7 +38,7 @@ dsh plugin --profile web add dsh-official-homepage-theme
 Install the latest repository version directly from GitHub:
 
 ```bash
-dsh plugin --profile web add github:JohnnyTing/dsh-official-homepage-theme
+dsh plugin --profile web add github:MG-Xuan/TEST-DSH-PLUGIN
 ```
 
 After installation, refresh or restart DSH Web to load the theme. The package includes the built `lib/` files required by DSH.
@@ -48,7 +48,7 @@ After installation, refresh or restart DSH Web to load the theme. The package in
 Use an absolute path when installing a local checkout:
 
 ```bash
-dsh plugin --profile web add /absolute/path/to/dsh-official-homepage-theme
+dsh plugin --profile web add /absolute/path/to/dsh-fish-ecosystem-theme
 ```
 
 Build and run the tests:
@@ -69,7 +69,7 @@ npm run test
 ## Uninstall
 
 ```bash
-dsh plugin --profile web remove dsh-official-homepage-theme
+dsh plugin --profile web remove dsh-fish-ecosystem-theme
 ```
 
 ## Project layout

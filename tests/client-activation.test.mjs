@@ -15,7 +15,7 @@ for (const service of ['configForms', 'settingsScope', 'absent']) {
     if (service !== 'absent') ctx.provide(service, service === 'configForms' ? { get: () => form } : { bind: () => form })
     ctx.provide('slots', {})
     let adapter
-    const fiber = ctx.plugin({ inject, apply(child) { adapter = createHostSettingsForm(child, 'dsh-official-homepage-theme') } })
+    const fiber = ctx.plugin({ inject, apply(child) { adapter = createHostSettingsForm(child, 'dsh-fish-ecosystem-theme') } })
     try {
       await fiber
       assert.ok(adapter, 'theme root must activate even without either settings service')

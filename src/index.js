@@ -11,7 +11,7 @@ export const Config = z.object({
 export function apply(ctx) {
   ctx.inject(['settings'], child => {
     if (typeof child.settings.register === 'function') {
-      child.settings.register('dsh-official-homepage-theme', z.object({
+      child.settings.register('dsh-fish-ecosystem-theme', z.object({
         enabled: z.boolean().default(true),
         fishEnabled: z.boolean().default(true),
         gridEnabled: z.boolean().default(true),

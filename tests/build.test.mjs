@@ -10,7 +10,7 @@ const root = resolve(import.meta.dirname, '..')
 test('generated browser entry registers the official harness theme module', async () => {
   const client = await readFile(resolve(root, 'lib/client.js'), 'utf8')
   const bundlePreview = await readFile(resolve(root, 'tests/fixtures/bundle-preview.html'), 'utf8')
-  assert.match(client, /window\.__ModuleLoader__\.load\(\{ id: 'dsh-official-homepage-theme'/)
+  assert.match(client, /window\.__ModuleLoader__\.load\(\{ id: 'dsh-fish-ecosystem-theme'/)
   assert.match(client, /factory: \(require\) =>/)
   assert.match(client, /module\.exports = \{ apply, inject \}/)
   assert.doesNotMatch(client, /^import\s/m)
@@ -31,8 +31,8 @@ test('package exposes a self-installing DSH bundle', async () => {
   assert.equal(manifest.publishConfig.access, 'public')
   assert.equal(manifest.dsh.bundle.patch, './cordis.patch.yml')
   assert.ok(manifest.files.includes('cordis.patch.yml'))
-  assert.match(patch, /id: dsh-official-homepage-theme/)
-  assert.match(patch, /name: dsh-official-homepage-theme/)
+  assert.match(patch, /id: dsh-fish-ecosystem-theme/)
+  assert.match(patch, /name: dsh-fish-ecosystem-theme/)
 })
 
 test('theme contains scoped visual layer and pointer controls', async () => {

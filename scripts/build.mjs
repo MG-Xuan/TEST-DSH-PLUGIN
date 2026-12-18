@@ -36,7 +36,7 @@ const transformedElasticGridProfile = transformModule(elasticGridProfile)
 const transformedElasticGrid = transformModule(elasticGrid)
 
 const output = [
-  "window.__ModuleLoader__.load({ id: 'dsh-official-homepage-theme', factory: (require) => {",
+  "window.__ModuleLoader__.load({ id: 'dsh-fish-ecosystem-theme', factory: (require) => {",
   'var module = { exports: {} };',
   'var exports = module.exports;',
   `const OFFICIAL_HARNESS_THEME_CSS = ${JSON.stringify((await import(pathToFileURL(resolve(root, 'src/client/theme.css.js')).href)).OFFICIAL_HARNESS_THEME_CSS)};`,
